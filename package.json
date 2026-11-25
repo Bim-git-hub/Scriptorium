@@ -1,0 +1,19 @@
+{
+  "name": "scriptorium",
+  "productName": "Scriptorium",
+  "version": "0.1.0",
+  "description": "Jurnal harian bergaya surat medieval. Offline, lokal, tanpa akun.",
+  "main": "src/main/index.js",
+  "author": "Scriptorium",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}

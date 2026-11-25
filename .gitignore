@@ -1,0 +1,8 @@
+node_modules/
+release/
+dist/
+*.db
+*.db-wal
+*.db-shm
+portable.flag
+data/

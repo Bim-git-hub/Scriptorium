@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriptorium</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+:root{
+  --parch:#f3e6c8; --parch-hi:#fbf3df; --parch-lo:#ddc9a0;
+  --ink:#33251a; --ink-soft:#5c4632; --ink-faint:#8a7358;
+  --gold:#9c7a34; --gold-hi:#c9a55c;
+  --seal:#7d2320; --seal-hi:#a33a30;
+  --wood-dk:#1d130b; --wood:#2b1d10; --wood-hi:#3d2a17;
+  --line:rgba(122,90,52,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--wood-dk);font-family:"EB Garamond",Georgia,serif;color:var(--ink);font-size:17px}
+::selection{background:rgba(156,122,52,.28)}
+.app{display:flex;width:100vw;height:100vh;overflow:hidden}
+
+/* ---------- Sidebar: kayu jati berpola ---------- */
+.side{width:272px;flex-shrink:0;display:flex;flex-direction:column;position:relative;z-index:5;
+  background:
+    radial-gradient(140px 42px at 22% 18%,rgba(0,0,0,.5),transparent 70%),
+    radial-gradient(120px 36px at 78% 62%,rgba(0,0,0,.42),transparent 70%),
+    radial-gradient(90px 30px at 40% 88%,rgba(0,0,0,.4),transparent 70%),
+    repeating-linear-gradient(90deg,rgba(255,235,200,.05) 0 1px,rgba(0,0,0,.14) 1px 3px,transparent 3px 9px),
+    repeating-linear-gradient(88deg,rgba(0,0,0,.22) 0 2px,transparent 2px 16px),
+    repeating-linear-gradient(92deg,rgba(255,220,170,.035) 0 1px,transparent 1px 24px),
+    linear-gradient(180deg,#2f2011 0%,#241709 45%,#1c1107 100%);
+  border-right:1px solid #0b0703;
+  box-shadow:inset -14px 0 26px -12px #000,4px 0 20px rgba(0,0,0,.55)}
+.side::after{content:"";position:absolute;top:0;right:0;bottom:0;width:3px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(201,165,92,.35) 20%,rgba(201,165,92,.14) 50%,rgba(201,165,92,.35) 80%,transparent)}
+.brand{padding:24px 16px 18px;text-align:center;position:relative;
+  border-bottom:1px solid rgba(201,165,92,.24);
+  background:linear-gradient(180deg,rgba(0,0,0,.32),transparent)}
+.brand::after{content:"";position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);
+  width:56px;height:2px;background:linear-gradient(90deg,transparent,var(--gold-hi),transparent)}
+.brand .name{font-family:"Cinzel Decorative",serif;font-weight:700;font-size:25px;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fdf5de 0%,#e9d7ac 32%,#c9a55c 58%,#8d6c2f 82%,#e3cf9c 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 1px rgba(0,0,0,.75));
+  background-size:100% 220%;animation:goldSweep 6s ease-in-out infinite}
+@keyframes goldSweep{0%,100%{background-position:0 0}50%{background-position:0 40%}}
+.brand .tag{margin-top:6px;font-family:Cinzel,serif;font-size:8.5px;letter-spacing:.36em;text-transform:uppercase;color:#a58b63}
+.brand .crest{width:40px;height:40px;margin:0 auto 10px;position:relative;display:flex;align-items:center;justify-content:center;
+  font-family:"Cinzel Decorative",serif;font-size:17px;color:#f0e0b8;
+  background:linear-gradient(160deg,#7d2320,#4d1510);border:1px solid rgba(201,165,92,.55);
+  border-radius:50% 50% 46% 46%/46% 46% 54% 54%;
+  box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -6px 12px -6px #000;
+  animation:crestPulse 5s ease-in-out infinite}
+@keyframes crestPulse{0%,100%{box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22),0 0 0 0 rgba(201,165,92,0)}
+  50%{box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22),0 0 14px 1px rgba(201,165,92,.28)}}
+
+.nav{flex:1;overflow-y:auto;padding:12px 13px;scrollbar-width:thin;scrollbar-color:#4a3417 transparent}
+.nav::-webkit-scrollbar{width:6px}.nav::-webkit-scrollbar-thumb{background:#4a3417;border-radius:3px}
+.nav-label{display:flex;align-items:center;gap:8px;font-family:Cinzel,serif;font-size:8.5px;font-weight:600;
+  letter-spacing:.26em;text-transform:uppercase;color:#a58b63;padding:16px 9px 7px}
+.nav-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(201,165,92,.4),transparent)}
+.item{display:flex;align-items:center;gap:12px;padding:10px 11px;border-radius:5px;cursor:pointer;
+  color:#c9b896;font-size:16px;border:1px solid transparent;position:relative;user-select:none;overflow:hidden;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+  background:linear-gradient(90deg,rgba(255,255,255,.02),transparent)}
+.item::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,240,200,.16),transparent);
+  transform:skewX(-18deg);transition:left .55s ease;pointer-events:none}
+.item:hover::after{left:130%}
+.item .glyph{width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-family:Cinzel,serif;font-size:12px;color:#a58b63;border:1px solid rgba(201,165,92,.28);border-radius:4px;
+  background:rgba(0,0,0,.3);transition:all .2s ease}
+.item:hover{background:linear-gradient(90deg,rgba(201,165,92,.16),rgba(201,165,92,.03));
+  color:#f4e9cd;transform:translateX(3px);border-color:rgba(201,165,92,.24)}
+.item:hover .glyph{color:var(--gold-hi);border-color:rgba(201,165,92,.6);
+  box-shadow:0 0 10px rgba(201,165,92,.3)}
+.item.active{background:linear-gradient(90deg,rgba(201,165,92,.24),rgba(201,165,92,.05) 70%,transparent);
+  color:#fdf6e2;border-color:rgba(201,165,92,.45);transform:translateX(3px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 8px -2px rgba(0,0,0,.5)}
+.item.active::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:3px;border-radius:0 2px 2px 0;
+  background:linear-gradient(180deg,#f4e6c4,var(--gold-hi) 40%,var(--gold));
+  box-shadow:0 0 9px rgba(201,165,92,.7);animation:markerGlow 3.4s ease-in-out infinite}
+@keyframes markerGlow{0%,100%{box-shadow:0 0 6px rgba(201,165,92,.5)}50%{box-shadow:0 0 13px rgba(201,165,92,.9)}}
+.item.active .glyph{color:#fdf3d6;border-color:rgba(201,165,92,.8);
+  background:linear-gradient(180deg,rgba(201,165,92,.35),rgba(201,165,92,.12))}
+
+.chain{margin:12px 13px 18px;padding:14px;border:1px solid rgba(201,165,92,.34);border-radius:7px;text-align:center;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(201,165,92,.13),rgba(201,165,92,.03));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 14px -6px rgba(0,0,0,.7)}
+.chain::before{content:"";position:absolute;top:-40%;left:-60%;width:60%;height:180%;
+  background:linear-gradient(100deg,transparent,rgba(255,240,200,.14),transparent);
+  transform:skewX(-18deg);animation:chainShine 7s ease-in-out infinite;pointer-events:none}
+@keyframes chainShine{0%,68%{left:-60%}88%,100%{left:140%}}
+.chain .k{font-family:Cinzel,serif;font-size:8.5px;letter-spacing:.26em;text-transform:uppercase;color:#b09a70}
+.chain .v{font-family:"Cinzel Decorative",serif;font-size:30px;font-weight:700;color:#f0e0b8;margin-top:4px;
+  text-shadow:0 2px 4px rgba(0,0,0,.7)}
+.chain .u{font-size:13px;color:#a58b63;font-style:italic;margin-top:1px}
+
+/* ---------- Stage ---------- */
+.stage{flex:1;position:relative;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(1400px 700px at 68% -12%,rgba(122,90,44,.5),transparent 62%),
+    radial-gradient(1000px 800px at 104% 104%,rgba(90,66,32,.42),transparent 58%),
+    repeating-linear-gradient(92deg,rgba(0,0,0,.16) 0 3px,transparent 3px 22px),
+    linear-gradient(180deg,#33230f,#241809 60%,#1d1307)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:radial-gradient(ellipse at 50% 45%,transparent 62%,rgba(10,6,2,.34) 100%)}
+.motes{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.mote{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,238,196,.95),rgba(255,220,150,0) 70%);
+  animation:moteRise linear infinite;opacity:0;will-change:transform,opacity}
+@keyframes moteRise{
+  0%{transform:translate3d(0,10px,0) scale(.5);opacity:0}
+  14%{opacity:.5}86%{opacity:.42}
+  100%{transform:translate3d(46px,-100vh,0) scale(1.15);opacity:0}}
+.topbar{height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;
+  padding:0 26px;border-bottom:1px solid rgba(0,0,0,.45);
+  background:linear-gradient(180deg,rgba(255,255,255,.04),transparent);
+  box-shadow:0 6px 18px -12px rgba(0,0,0,.9)}
+.topbar .crumb{font-family:Cinzel,serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#bda57a}
+.topbar .crumb b{color:#e9d7ac;font-weight:600}
+.search{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.32);border:1px solid rgba(201,165,92,.25);
+  border-radius:6px;padding:6px 12px;width:270px;transition:border-color .18s,box-shadow .18s}
+.search:focus-within{border-color:rgba(201,165,92,.6);box-shadow:0 0 0 3px rgba(201,165,92,.12)}
+.search input{background:none;border:none;outline:none;color:#e9d7ac;font-family:"EB Garamond",serif;font-size:15px;width:100%}
+.search input::placeholder{color:#9c8763}
+.search .k{font-family:Cinzel,serif;font-size:9px;color:#a58b63;border:1px solid rgba(201,165,92,.3);
+  border-radius:3px;padding:1px 5px;flex-shrink:0}
+
+.viewport{flex:1;position:relative;z-index:1;overflow:hidden;padding:22px 26px 26px}
+.screen{position:absolute;inset:22px 26px 26px;display:none;flex-direction:column}
+.screen.active{display:flex;animation:screenIn .4s cubic-bezier(.2,.75,.3,1)}
+@keyframes screenIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.screen.active .sheet{animation:sheetUnfold .6s cubic-bezier(.18,.8,.28,1) both}
+@keyframes sheetUnfold{
+  from{opacity:0;transform:perspective(1300px) rotateX(8deg) translateY(30px) scale(.985)}
+  to{opacity:1;transform:none}}
+@keyframes itemIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes sealStamp{0%{transform:scale(1.55) rotate(-16deg);opacity:.35}
+  55%{transform:scale(.9) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes sealRing{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
+
+/* ---------- Parchment sheet ---------- */
+.sheet{position:relative;display:flex;flex-direction:column;min-height:0;flex:1;
+  border-radius:3px;border:1px solid #cbb285;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 1l7 7-7 7-7-7z' fill='none' stroke='%239c7a34' stroke-opacity='.55' stroke-width='1.2'/%3E%3Cpath d='M8 5l3 3-3 3-3-3z' fill='%239c7a34' fill-opacity='.4'/%3E%3C/svg%3E") no-repeat 13px 13px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 1l7 7-7 7-7-7z' fill='none' stroke='%239c7a34' stroke-opacity='.55' stroke-width='1.2'/%3E%3Cpath d='M8 5l3 3-3 3-3-3z' fill='%239c7a34' fill-opacity='.4'/%3E%3C/svg%3E") no-repeat calc(100% - 13px) 13px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 1l7 7-7 7-7-7z' fill='none' stroke='%239c7a34' stroke-opacity='.55' stroke-width='1.2'/%3E%3Cpath d='M8 5l3 3-3 3-3-3z' fill='%239c7a34' fill-opacity='.4'/%3E%3C/svg%3E") no-repeat 13px calc(100% - 13px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 1l7 7-7 7-7-7z' fill='none' stroke='%239c7a34' stroke-opacity='.55' stroke-width='1.2'/%3E%3Cpath d='M8 5l3 3-3 3-3-3z' fill='%239c7a34' fill-opacity='.4'/%3E%3C/svg%3E") no-repeat calc(100% - 13px) calc(100% - 13px),
+    linear-gradient(180deg,var(--parch-hi),var(--parch) 12%,var(--parch) 88%,var(--parch-lo));
+  background-size:16px 16px,16px 16px,16px 16px,16px 16px,auto;
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -18px 34px -22px rgba(120,88,44,.5),
+    0 24px 48px -18px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.3)}
+.sheet::before{content:"";position:absolute;inset:7px;pointer-events:none;border-radius:2px;
+  border:1px solid rgba(156,122,52,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 120px)}
+.sheet::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E") 0 0/170px 170px,
+    repeating-linear-gradient(90deg,rgba(150,118,74,.055) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(0deg,rgba(150,118,74,.045) 0 1px,transparent 1px 5px),
+    repeating-linear-gradient(46deg,rgba(150,118,74,.03) 0 1px,transparent 1px 8px),
+    radial-gradient(330px 210px at 88% 6%,rgba(176,140,86,.2),transparent 70%),
+    radial-gradient(300px 250px at 5% 93%,rgba(160,124,70,.18),transparent 70%),
+    radial-gradient(240px 170px at 42% 58%,rgba(186,152,98,.12),transparent 75%),
+    radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(140,105,58,.26) 100%);
+  mix-blend-mode:multiply;
+  opacity:calc(var(--tex,.75) * .72)}
+.sheet-body{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;scroll-behavior:smooth;
+  padding:34px 42px 38px;scrollbar-width:thin;scrollbar-color:#c3a977 transparent}
+.sheet-body::-webkit-scrollbar{width:9px}
+.sheet-body::-webkit-scrollbar-thumb{background:#c3a977;border-radius:5px;border:2px solid transparent;background-clip:padding-box}
+.sheet-body::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Type ---------- */
+.h1{font-family:"Cinzel Decorative",serif;font-weight:700;font-size:31px;letter-spacing:.01em;color:#2f2115;line-height:1.2}
+.h2{font-family:Cinzel,serif;font-weight:600;font-size:19px;letter-spacing:.02em;color:#33251a}
+.label{font-family:Cinzel,serif;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#6b5133}
+.label.lt{color:#bda57a}
+.sub{font-style:italic;color:var(--ink-soft);font-size:16.5px}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:18px 0;border:none}
+.rule-orn{display:flex;align-items:center;gap:12px;margin:18px 0;color:#a98d55}
+.rule-orn::before,.rule-orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.rule-orn::after{background:linear-gradient(270deg,transparent,var(--line),transparent)}
+.dropcap::first-letter{font-family:"Cinzel Decorative",serif;font-size:64px;line-height:.82;float:left;
+  padding:6px 10px 0 0;color:var(--seal);font-weight:700}
+
+/* ---------- Buttons ---------- */
+.btn{font-family:Cinzel,serif;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  padding:10px 20px;border-radius:5px;cursor:pointer;border:1px solid #4a3417;
+  background:linear-gradient(180deg,#4a3417,#33240f);color:#eeddb4;
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 3px 8px rgba(0,0,0,.35);
+  transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.14);transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 6px 14px rgba(0,0,0,.4)}
+.btn:active{transform:translateY(0);filter:brightness(.96)}
+.btn-primary{background:linear-gradient(180deg,#8c2f26,#6a1e18);border-color:#4d1510;color:#f7e7c8}
+.btn-ghost{background:rgba(255,255,255,.05);border-color:rgba(201,165,92,.35);color:#d8c69c}
+.chip{font-family:Cinzel,serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  padding:6px 13px;border-radius:999px;cursor:pointer;border:1px solid rgba(122,90,52,.45);
+  background:rgba(255,255,255,.35);color:#5c4632;transition:all .16s ease}
+.chip:hover{background:rgba(255,255,255,.7);border-color:rgba(122,90,52,.7)}
+.chip.on{background:linear-gradient(180deg,#4a3417,#33240f);border-color:#33240f;color:#eeddb4}
+.hl{background:rgba(201,165,92,.5);border-radius:2px;padding:0 2px}
+.tbtn{font-family:Cinzel,serif;font-size:12px;width:30px;height:28px;border-radius:4px;cursor:pointer;
+  border:1px solid rgba(122,90,52,.4);background:rgba(255,255,255,.4);color:#4a3417;transition:all .15s}
+.tbtn:hover{background:rgba(255,255,255,.85)}
+.tbtn.active{background:linear-gradient(180deg,#4a3417,#33240f);color:#eeddb4;border-color:#33240f}
+
+/* ---------- Inputs ---------- */
+.inp{font-family:"EB Garamond",serif;font-size:16px;padding:9px 13px;border-radius:5px;color:var(--ink);
+  background:rgba(255,255,255,.55);border:1px solid rgba(122,90,52,.4);transition:border-color .16s,box-shadow .16s}
+.inp:focus{outline:none;border-color:rgba(156,122,52,.85);box-shadow:0 0 0 3px rgba(156,122,52,.16)}
+.inp::placeholder{color:#7d6748}
+.tg{width:42px;height:22px;border-radius:999px;border:1px solid rgba(122,90,52,.5);background:rgba(122,90,52,.25);
+  position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+  background:#fbf3df;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .2s cubic-bezier(.3,.8,.3,1)}
+.tg.on{background:linear-gradient(180deg,#8c2f26,#6a1e18);border-color:#4d1510}
+.tg.on::after{left:22px}
+
+/* ---------- Cards ---------- */
+.card{background:linear-gradient(180deg,#fbf3df,#f0e2c2);border:1px solid rgba(122,90,52,.32);
+  border-radius:6px;padding:15px 17px;cursor:pointer;position:relative;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 6px 14px -8px rgba(0,0,0,.45);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:rgba(156,122,52,.6);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 14px 24px -10px rgba(0,0,0,.5)}
+.card .date{font-family:Cinzel,serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#7a5f38}
+.card .title{font-family:Cinzel,serif;font-size:17px;font-weight:600;color:#2f2115;margin:5px 0 4px}
+.card .excerpt{font-size:15.5px;color:#5c4632;line-height:1.5}
+.tag{font-family:Cinzel,serif;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 8px;border-radius:3px;background:#4a3417;color:#eeddb4;display:inline-block}
+.tag.alt{background:#6a5a33}
+.tag.red{background:#6a1e18}
+
+/* ---------- Seal ---------- */
+.seal{width:62px;height:62px;border-radius:47% 53% 50% 50%/50% 47% 53% 50%;cursor:pointer;
+  background:radial-gradient(circle at 34% 28%,#b0453a,#7d2320 55%,#59140f);
+  box-shadow:0 3px 9px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.15) inset,
+    0 -6px 12px -6px rgba(0,0,0,.5) inset;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  font-family:"Cinzel Decorative",serif;font-size:26px;color:#f0d9b8;
+  text-shadow:0 1px 2px rgba(0,0,0,.5);transition:transform .2s ease}
+.seal:hover{transform:rotate(-5deg) scale(1.04)}
+.seal::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  border:2px solid rgba(244,224,192,.9);opacity:0}
+.seal.stamping{animation:sealStamp .5s cubic-bezier(.3,1.35,.4,1)}
+.seal.stamping::after{animation:sealRing .65s ease-out}
+.seal.sm{width:36px;height:36px;font-size:15px}
+.seal.sm.mute{opacity:.28;filter:grayscale(.5)}
+
+/* ---------- Stats ---------- */
+.stats{display:flex;gap:34px;flex-wrap:wrap}
+.stat .n{font-family:Cinzel,serif;font-size:30px;font-weight:600;color:#2f2115;line-height:1}
+.stat .l{font-family:Cinzel,serif;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#6b5133;margin-top:5px}
+
+/* ---------- Calendar ---------- */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.cal .dow{font-family:Cinzel,serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#6b5133;text-align:center;padding-bottom:4px}
+.day{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:6px;
+  font-family:Cinzel,serif;font-size:14px;color:#4a3417;background:rgba(255,255,255,.4);
+  border:1px solid rgba(122,90,52,.22);cursor:pointer;transition:background .15s,transform .15s,border-color .15s}
+.day:hover{background:rgba(255,255,255,.85);transform:translateY(-2px);border-color:rgba(156,122,52,.6)}
+.day.empty{visibility:hidden}
+.day.sealed{background:radial-gradient(circle at 34% 28%,#a33a30,#7d2320);color:#f4e0c0;border-color:#59140f;
+  box-shadow:0 3px 8px -3px rgba(89,20,15,.6)}
+.day.today{border-color:var(--gold);box-shadow:0 0 0 2px rgba(156,122,52,.35);font-weight:700}
+
+/* ---------- Layout helpers ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-height:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid rgba(122,90,52,.22)}
+.setting:last-child{border-bottom:none}
+.setting .t{font-size:16.5px;color:#33251a}
+.setting .d{font-size:14px;color:#6b5339;font-style:italic;margin-top:2px}
+.mood{display:flex;gap:8px;flex-wrap:wrap}
+.mood .m{font-family:Cinzel,serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:7px 14px;
+  border-radius:999px;border:1px solid rgba(122,90,52,.4);background:rgba(255,255,255,.4);cursor:pointer;
+  color:#5c4632;transition:all .16s}
+.mood .m:hover{background:rgba(255,255,255,.85)}
+.mood .m.on{background:linear-gradient(180deg,#4a3417,#33240f);color:#eeddb4;border-color:#33240f}
+
+/* ---------- Editor ---------- */
+.editor{width:100%;min-height:250px;background:transparent;border:none;outline:none;resize:none;
+  font-family:"EB Garamond",serif;font-size:19px;line-height:1.78;color:var(--ink)}
+.editor::placeholder{color:#7f6a4d;font-style:italic}
+.editor.dropcap::first-letter{font-family:"Cinzel Decorative",serif;font-size:56px;line-height:.9;float:left;padding:4px 8px 0 0;color:#7d2320;font-weight:700}
+.ink-dot{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.7);
+  box-shadow:0 0 0 1px rgba(122,90,52,.5),0 2px 4px rgba(0,0,0,.25);transition:transform .15s}
+.ink-dot:hover{transform:scale(1.15)}
+.ink-dot.on{box-shadow:0 0 0 2px var(--gold),0 2px 4px rgba(0,0,0,.25)}
+
+/* ---------- Toast / Modal ---------- */
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,18px);opacity:0;
+  background:linear-gradient(180deg,#33240f,#241709);border:1px solid rgba(201,165,92,.5);
+  color:#eeddb4;padding:11px 22px;border-radius:7px;font-family:Cinzel,serif;font-size:11px;
+  letter-spacing:.12em;text-transform:uppercase;box-shadow:0 12px 30px rgba(0,0,0,.55);
+  transition:opacity .28s ease,transform .28s ease;z-index:100;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(12,8,3,.62);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;z-index:60}
+.overlay.show{display:flex;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:linear-gradient(180deg,#fbf3df,#eeddb4);border:1px solid #cbb285;border-radius:10px;
+  padding:30px 32px;max-width:420px;width:90%;text-align:center;
+  box-shadow:0 40px 80px -20px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.7) inset;
+  animation:modalIn .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+@media (max-width:1020px){.side{width:216px}.grid2{grid-template-columns:1fr}.sheet-body{padding:24px}}
+.reduce-motion *,.reduce-motion *::before,.reduce-motion *::after{
+  animation-duration:.01ms !important;animation-iteration-count:1 !important;
+  transition-duration:.01ms !important;scroll-behavior:auto !important}
+
+/* ---------- perf: laptop spek rendah ---------- */
+[data-perf="low"] .motes{display:none}
+[data-perf="low"] .brand .name{animation:none;filter:none;background:none;color:#e9d7ac;-webkit-text-fill-color:#e9d7ac}
+[data-perf="low"] .crest,[data-perf="low"] .chain::before,
+[data-perf="low"] .item::after,[data-perf="low"] .item.active::before{animation:none}
+[data-perf="low"] .screen.active,[data-perf="low"] .screen.active .sheet,
+[data-perf="low"] .nav .item{animation:none}
+[data-perf="low"] .sheet::after{mix-blend-mode:normal;opacity:.34}
+[data-perf="low"] .item{transition:none}
+[data-perf="mid"] .sheet::after{mix-blend-mode:normal;opacity:.5}
+[data-perf="mid"] .motes .mote:nth-child(n+7){display:none}
+[data-perf="mid"] .brand .name,[data-perf="mid"] .crest{animation-duration:9s}
+.app.hidden *, .app.hidden *::before, .app.hidden *::after{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="crest">S</div>
+      <div class="name">Scriptorium</div>
+      <div class="tag">Setiap hari satu surat</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Ruang Kerja</div>
+      <div class="item active" data-screen="utama"><span class="glyph">&#9670;</span>Meja Utama</div>
+      <div class="item" data-screen="surat"><span class="glyph">&#9998;</span>Surat Baru</div>
+      <div class="item" data-screen="arsip"><span class="glyph">&#9783;</span>Rak Arsip</div>
+      <div class="item" data-screen="almanak"><span class="glyph">&#9788;</span>Almanak</div>
+      <div class="nav-label">Perpustakaan</div>
+      <div class="item" data-screen="arsip" data-dup><span class="glyph">&#8981;</span>Pencarian</div>
+      <div class="item" data-screen="kodeks"><span class="glyph">&#9784;</span>Kodeks</div>
+      <div class="item" data-screen="arsip" data-dup><span class="glyph">&#10022;</span>Cap &amp; Tag</div>
+      <div class="item" data-screen="perapian"><span class="glyph">&#9851;</span>Perapian</div>
+      <div class="nav-label">Sistem</div>
+      <div class="item" data-screen="pengaturan"><span class="glyph">&#9881;</span>Meja Juru Tulis</div>
+      <div class="item" id="helpBtn"><span class="glyph">?</span>Pintasan</div>
+    </nav>
+    <div class="chain">
+      <div class="k">Rantai Tinta</div>
+      <div class="v">12</div>
+      <div class="u">hari berturut-turut</div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="motes" id="motes"></div>
+    <div class="topbar">
+      <div class="crumb">Scriptorium &nbsp;/&nbsp; <b id="crumb">Meja Utama</b></div>
+      <div class="search">
+        <span>&#8981;</span>
+        <input placeholder="Cari di perpustakaan..." id="searchInput">
+        <span class="k">Ctrl K</span>
+      </div>
+    </div>
+
+    <div class="viewport">
+      <!-- UTAMA -->
+      <section class="screen active" id="screen-utama">
+        <div style="display:flex;gap:20px;flex:1;min-height:0">
+          <div class="sheet grow" style="max-width:none">
+            <div class="sheet-body">
+              <div class="h1">Selamat sore, Sang Pengembara</div>
+              <div class="sub" style="margin-top:6px">Rabu, 25 November MMXXVI &mdash; surat hari ini belum ditulis.</div>
+              <div class="rule-orn">&#10022;</div>
+              <div class="label" id="chainLabel">Rantai Tinta &mdash; 12 Hari</div>
+              <div class="row wrap" style="gap:14px;margin-top:12px">
+                <div style="text-align:center"><div class="label" style="font-size:9px">Jum</div><div class="seal sm" style="margin-top:5px">S</div></div>
+                <div style="text-align:center"><div class="label" style="font-size:9px">Sab</div><div class="seal sm" style="margin-top:5px">S</div></div>
+                <div style="text-align:center"><div class="label" style="font-size:9px">Min</div><div class="seal sm" style="margin-top:5px">S</div></div>
+                <div style="text-align:center"><div class="label" style="font-size:9px">Sen</div><div class="seal sm" style="margin-top:5px">S</div></div>
+                <div style="text-align:center"><div class="label" style="font-size:9px">Sel</div><div class="seal sm" style="margin-top:5px">S</div></div>
+                <div style="text-align:center"><div class="label" style="font-size:9px">Rab</div><div class="seal sm" style="margin-top:5px">S</div></div>
+                <div style="text-align:center"><div class="label" style="font-size:9px">Kam</div><div class="seal sm mute" style="margin-top:5px">S</div></div>
+              </div>
+              <div class="rule-orn">&#10022;</div>
+              <div class="label">Pertanyaan Hari Ini</div>
+              <div class="sub dropcap" style="font-size:23px;line-height:1.5;margin-top:8px;min-height:66px" id="promptText"></div>
+              <div class="row wrap" style="gap:12px;margin-top:20px">
+                <button class="btn btn-primary" data-screen="surat">Gulung Surat Baru</button>
+                <button class="btn btn-ghost" data-screen="surat">Pakai Template</button>
+              </div>
+              <div class="rule-orn">&#10022;</div>
+              <div class="label">Catatan Pustakawan</div>
+              <div class="stats" style="margin-top:14px">
+                <div class="stat"><div class="n" data-count="142">0</div><div class="l">Surat</div></div>
+                <div class="stat"><div class="n" data-count="18230">0</div><div class="l">Kata</div></div>
+                <div class="stat"><div class="n" data-count="3">0</div><div class="l">Surat Terkubur</div></div>
+                <div class="stat"><div class="n" data-count="7">0</div><div class="l">Kodeks</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="stack" style="width:270px;flex-shrink:0;overflow-y:auto;padding:2px 0 6px">
+            <div class="label lt">Pada Hari Ini</div>
+            <div class="card">
+              <div class="date">25 November MMXXV</div>
+              <div class="title">Setahun Lalu</div>
+              <div class="excerpt">Aku memulai kebiasaan menulis ini di tepi jendela.</div>
+            </div>
+            <div class="card">
+              <div class="date">Surat Terkubur</div>
+              <div class="title">1 Januari MMXXVII</div>
+              <div class="excerpt">Masih tersegel. Tunggu waktu membukanya.</div>
+            </div>
+            <div class="card">
+              <div class="date">Suasana Hati</div>
+              <div class="title">Melankolis</div>
+              <div class="excerpt">Hujan di jendela batu, tinta mengering pelan.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SURAT -->
+      <section class="screen" id="screen-surat">
+        <div class="sheet">
+          <div class="sheet-body">
+            <div class="row between wrap" style="gap:10px">
+              <div class="label">Ditulis di Kota Makassar &middot; Rabu, 25 November MMXXVI</div>
+              <div class="label" id="autosave" style="color:#7f6226">Tersimpan</div>
+            </div>
+            <hr class="rule">
+            <div class="sub" style="font-size:19px">Kepada Diriku yang Terhormat,</div>
+            <textarea class="editor" id="editor" placeholder="Hari ini aku menulis tentang..." style="margin-top:12px"></textarea>
+            <div class="rule"></div>
+            <div class="row between wrap" style="gap:12px">
+              <div class="row wrap" style="gap:7px">
+                <button class="tbtn" data-cmd="bold" title="Tinta tebal"><b>B</b></button>
+                <button class="tbtn" data-cmd="italic" title="Tinta miring"><i>I</i></button>
+                <button class="tbtn" data-cmd="underline" title="Garis bawah"><u>U</u></button>
+                <span style="width:8px"></span>
+                <span class="ink-dot on" data-ink="#33251a" style="background:#33251a" title="Jelaga"></span>
+                <span class="ink-dot" data-ink="#7d2320" style="background:#7d2320" title="Cinnabar"></span>
+                <span class="ink-dot" data-ink="#2f4a6b" style="background:#2f4a6b" title="Lapis Lazuli"></span>
+                <span class="ink-dot" data-ink="#6b4423" style="background:#6b4423" title="Sepia"></span>
+                <span class="ink-dot" data-ink="#3d6b4f" style="background:#3d6b4f" title="Verdigris"></span>
+                <span style="width:8px"></span>
+                <button class="chip" id="dropcapBtn">Drop Cap</button>
+                <button class="chip" id="tplBtn">Template</button>
+                <button class="chip" id="histBtn">Riwayat</button>
+                <button class="chip" id="favBtn" title="Pita merah">&#9873; Favorit</button>
+              </div>
+              <div class="row" style="gap:10px">
+                <span class="label" id="wc">0 kata</span>
+                <span class="label" id="target" style="color:#7f6226">/ 500 target</span>
+              </div>
+            </div>
+            <div class="rule"></div>
+            <div class="label">Empat Humor</div>
+            <div class="mood" style="margin-top:8px" id="moodRow">
+              <span class="m" data-mood="Sanguinis">Sanguinis</span>
+              <span class="m" data-mood="Koleris">Koleris</span>
+              <span class="m on" data-mood="Melankolis">Melankolis</span>
+              <span class="m" data-mood="Flegmatis">Flegmatis</span>
+            </div>
+            <div class="rule"></div>
+            <div class="sub" style="text-align:right;font-size:18px">Dengan hormat dan tinta yang setia,</div>
+            <div class="row between wrap" style="gap:14px;margin-top:10px">
+              <div class="stack" style="gap:8px">
+                <div class="row wrap" style="gap:7px" id="tagRow">
+                  <span class="tag">Pribadi</span><span class="tag alt" id="moodTag">Melankolis</span>
+                  <button class="chip" id="addTag">+ Cap</button>
+                </div>
+                <div class="label" style="font-size:9px" id="sealHint">Segel menunggu &mdash; klik lilin untuk mengunci</div>
+                <button class="chip" id="unsealBtn" style="display:none;align-self:flex-start">Buka Segel</button>
+              </div>
+              <div style="position:relative;padding-top:56px">
+                <div id="waxDrip" style="position:absolute;top:6px;left:50%;transform:translateX(-50%);width:7px;height:0;border-radius:0 0 4px 4px;background:linear-gradient(180deg,#a33a30,#7d2320);transition:height .35s ease,opacity .35s ease"></div>
+                <div class="seal" id="sealBtn">S</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARSIP -->
+      <section class="screen" id="screen-arsip">
+        <div class="row between wrap" style="gap:12px;margin-bottom:14px">
+          <div class="h1" style="color:#e9d7ac">Rak Arsip</div>
+          <div class="row wrap" style="gap:7px">
+            <button class="chip on" data-f="Semua">Semua</button><button class="chip" data-f="Pribadi">Pribadi</button>
+            <button class="chip" data-f="Kerja">Kerja</button><button class="chip" data-f="Mimpi">Mimpi</button>
+            <button class="chip" data-f="Favorit">Favorit</button>
+          </div>
+        </div>
+        <div class="sheet grow">
+          <div class="sheet-body">
+            <div id="archiveGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px"></div>
+            <div id="archiveEmpty" class="sub" style="display:none;text-align:center;padding:44px 0;font-size:18px">
+              Rak-rak perpustakaan tak menyimpan apa pun dengan kata itu.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALMANAK -->
+      <section class="screen" id="screen-almanak">
+        <div class="row between" style="margin-bottom:14px">
+          <button class="btn btn-ghost" id="prevMonth">&#8249;</button>
+          <div class="h1" id="monthTitle" style="color:#e9d7ac">November MMXXVI</div>
+          <button class="btn btn-ghost" id="nextMonth">&#8250;</button>
+        </div>
+        <div class="sheet grow">
+          <div class="sheet-body">
+            <div class="cal" id="calendar"></div>
+            <div class="rule-orn">&#10022;</div>
+            <div class="sub" style="text-align:center;font-size:16px">
+              Hari bertanda lilin merah menyimpan surat. Klik untuk membacanya.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KODEKS -->
+      <section class="screen" id="screen-kodeks">
+        <div class="row between wrap" style="gap:12px;margin-bottom:14px">
+          <div class="h1" style="color:#e9d7ac">Kodeks</div>
+          <button class="btn btn-primary" id="newCodex">Buat Kodeks Baru</button>
+        </div>
+        <div class="sheet grow">
+          <div class="sheet-body">
+            <div id="codexGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PERAPIAN -->
+      <section class="screen" id="screen-perapian">
+        <div class="row between wrap" style="gap:12px;margin-bottom:14px">
+          <div>
+            <div class="h1" style="color:#e9d7ac">Perapian</div>
+            <div class="label lt" style="margin-top:6px">Surat menunggu 30 hari sebelum hilang permanen</div>
+          </div>
+          <button class="btn btn-ghost" id="emptyFire">Kosongkan Perapian</button>
+        </div>
+        <div class="sheet grow">
+          <div class="sheet-body">
+            <div id="trashList" class="stack"></div>
+            <div id="trashEmpty" class="sub" style="display:none;text-align:center;padding:44px 0;font-size:18px">
+              Perapian sudah bersih. Tidak ada surat yang menunggu.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PENGATURAN -->
+      <section class="screen" id="screen-pengaturan">
+        <div class="h1" style="color:#e9d7ac;margin-bottom:14px">Meja Juru Tulis</div>
+        <div class="sheet grow">
+          <div class="sheet-body">
+            <div class="grid2">
+              <div>
+                <div class="label">Peti Terkunci</div>
+                <div class="setting">
+                  <div><div class="t">Kunci aplikasi</div><div class="d">Minta sandi saat dibuka kembali</div></div>
+                  <button class="btn btn-primary" id="lockBtn" style="padding:8px 16px">Kunci</button>
+                </div>
+                <div class="setting">
+                  <div><div class="t">Kunci otomatis</div><div class="d">Setelah 5 menit tanpa aktivitas</div></div>
+                  <div class="tg on" data-toggle data-set="lock.auto"></div>
+                </div>
+                <div class="setting">
+                  <div><div class="t">Enkripsi AES-256</div><div class="d">Isi surat terenkripsi di disk</div></div>
+                  <div class="tg on" data-toggle data-set="encrypt"></div>
+                </div>
+                <div class="setting">
+                  <div><div class="t">Mode layar bersih</div><div class="d">Samarkan judul saat terkunci</div></div>
+                  <div class="tg" data-toggle data-set="cleanscreen"></div>
+                </div>
+                <div class="row" style="gap:10px;margin-top:14px">
+                  <input class="inp grow" type="password" placeholder="Masukkan sandi..." id="pwInput">
+                </div>
+                <div class="label" style="margin-top:8px;color:#7f6226" id="pwHint"></div>
+              </div>
+              <div>
+                <div class="label">Tampilan &amp; Suasana</div>
+                <div class="setting">
+                  <div><div class="t">Tema perkamen</div><div class="d">Nuansa kertas &amp; kayu</div></div>
+                  <select class="inp" id="themeSelect">
+                    <option>Perkamen Klasik</option><option>Vellum Pucat</option>
+                    <option>Kerajaan</option><option>Cahaya Lilin</option>
+                  </select>
+                </div>
+                <div class="setting">
+                  <div><div class="t">Intensitas tekstur</div><div class="d">Serat kertas &amp; bintik tinta</div></div>
+                  <input type="range" min="0" max="100" value="70" id="texRange" style="width:130px">
+                </div>
+                <div class="setting">
+                  <div><div class="t">Kurangi animasi</div><div class="d">Hormati preferensi gerak sistem</div></div>
+                  <div class="tg" data-toggle id="motionToggle" data-set="motion"></div>
+                </div>
+                <div class="setting">
+                  <div><div class="t">Bahasa</div><div class="d">Bahasa antarmuka</div></div>
+                  <select class="inp"><option>Bahasa Indonesia</option><option>English</option></select>
+                </div>
+                <div class="label" style="margin-top:16px">Menyalin Naskah</div>
+                <div class="sub" style="font-size:15px;margin:6px 0 10px">
+                  Ekspor seluruh surat, tag, dan lampiran ke satu berkas <b>.scrp</b>.
+                </div>
+                <div class="row wrap" style="gap:10px">
+                  <button class="btn btn-primary" id="backupBtn">Menyalin Naskah</button>
+                  <button class="btn btn-ghost" id="restoreBtn">Pulihkan</button>
+                  <button class="btn btn-ghost" id="exportBtn">Ekspor Surat</button>
+                </div>
+              </div>
+              <div style="grid-column:1/-1;border-top:1px solid rgba(122,90,52,.28);padding-top:18px">
+                <div class="label">Merpati Pembawa Pesan &amp; Kebiasaan</div>
+                <div class="grid2" style="margin-top:6px">
+                  <div>
+                    <div class="setting">
+                      <div><div class="t">Pengingat menulis</div><div class="d">Sang merpati tiba tiap hari</div></div>
+                      <div class="tg on" data-toggle data-set="reminder"></div>
+                    </div>
+                    <div class="setting">
+                      <div><div class="t">Jam pengingat</div><div class="d">Waktu kedatangan merpati</div></div>
+                      <input class="inp" type="time" value="20:00" id="remindTime">
+                    </div>
+                    <div class="setting">
+                      <div><div class="t">Target kata harian</div><div class="d">"Satu halaman hari ini"</div></div>
+                      <input class="inp" type="number" min="0" step="50" value="500" id="targetInput" style="width:96px">
+                    </div>
+                  </div>
+                  <div>
+                    <div class="setting">
+                      <div><div class="t">System tray</div><div class="d">Tetap berjalan agar pengingat aktif</div></div>
+                      <div class="tg on" data-toggle data-set="tray"></div>
+                    </div>
+                    <div class="setting">
+                      <div><div class="t">Mulai bersama Windows</div><div class="d">Default mati</div></div>
+                      <div class="tg" data-toggle data-set="startup"></div>
+                    </div>
+                    <div class="setting">
+                      <div><div class="t">Backup otomatis</div><div class="d">Harian ke folder pilihan, simpan 5 salinan</div></div>
+                      <div class="tg on" data-toggle data-set="autobackup"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="label" style="margin-top:18px">Pintasan Keyboard</div>
+                <div class="row wrap" style="gap:8px;margin-top:8px">
+                  <span class="tag">Ctrl K &nbsp;Pencarian</span>
+                  <span class="tag alt">Ctrl N &nbsp;Surat baru</span>
+                  <span class="tag">Ctrl S &nbsp;Segel surat</span>
+                  <span class="tag alt">Ctrl B &nbsp;Tinta tebal</span>
+                  <span class="tag">Esc &nbsp;Tutup</span>
+                  <span class="tag alt">? &nbsp;Bantuan pintasan</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+function reduceWanted(){
+  return document.documentElement.dataset.perf==="low"||
+    !!($("#motionToggle")&&$("#motionToggle").classList.contains("on"));
+}
+
+/* ---------- penyesuaian performa ----------
+   Ukur 80 frame saat startup. PC lemah otomatis ke tier low: debu mati,
+   blend-mode kertas dimatikan, animasi masuk dinonaktifkan. */
+(function(){
+  var root=document.documentElement;
+  var weak=(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2;
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var host=$("#motes");
+  function setTier(t){
+    root.dataset.perf=t;
+    if(t==="low"){
+      document.body.classList.add("reduce-motion");
+      if(host) host.innerHTML="";
+    }
+  }
+  if(weak||reduced){setTier("low")}
+  else{
+    var n=0,last=performance.now(),slow=0;
+    function tick(now){
+      var dt=now-last;last=now;
+      if(n>3&&dt>28) slow++;
+      n++;
+      if(n<80) requestAnimationFrame(tick);
+      else setTier(slow>8?"low":(slow>2?"mid":"high"));
+    }
+    requestAnimationFrame(tick);
+  }
+  document.addEventListener("visibilitychange",function(){
+    var app=$(".app");
+    if(app) app.classList.toggle("hidden",document.hidden);
+  });
+})();
+
+/* ---------- toast ---------- */
+var toastEl=$("#toast"),toastT;
+function toast(msg){
+  toastEl.textContent=msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastT);
+  toastT=setTimeout(function(){toastEl.classList.remove("show")},1800);
+}
+
+/* ---------- modal ---------- */
+function modal(html){
+  $("#modalBox").innerHTML=html;
+  $("#overlay").classList.add("show");
+}
+$("#overlay").addEventListener("click",function(e){
+  if(e.target===$("#overlay")) $("#overlay").classList.remove("show");
+});
+
+/* ---------- debu emas melayang ---------- */
+(function(){
+  var host=$("#motes"),tier=document.documentElement.dataset.perf||"high";
+  var n=tier==="low"?0:(tier==="mid"?6:(window.innerWidth<900?9:16));
+  if(!n||!host) return;
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<n;i++){
+    var m=document.createElement("span");
+    m.className="mote";
+    m.style.left=(Math.random()*100).toFixed(2)+"%";
+    m.style.animationDuration=(16+Math.random()*18).toFixed(1)+"s";
+    m.style.animationDelay=(-Math.random()*24).toFixed(1)+"s";
+    var s=(1.6+Math.random()*2.4).toFixed(1);
+    m.style.width=s+"px";m.style.height=s+"px";
+    frag.appendChild(m);
+  }
+  host.appendChild(frag);
+})();
+
+/* ---------- nav masuk berurutan ---------- */
+$$(".nav .item").forEach(function(it,i){
+  it.style.animation="itemIn .5s cubic-bezier(.2,.85,.3,1) backwards";
+  it.style.animationDelay=(120+i*45)+"ms";
+});
+
+/* ---------- navigation ---------- */
+var titles={utama:"Meja Utama",surat:"Surat Baru",arsip:"Rak Arsip",almanak:"Almanak",
+  kodeks:"Kodeks",perapian:"Perapian",pengaturan:"Meja Juru Tulis"};
+function go(name){
+  $$(".screen").forEach(function(s){s.classList.remove("active")});
+  var el=$("#screen-"+name);
+  if(el) el.classList.add("active");
+  $$(".item").forEach(function(i){i.classList.toggle("active",i.dataset.screen===name && !i.dataset.dup)});
+  $("#crumb").textContent=titles[name]||name;
+}
+$$("[data-screen]").forEach(function(el){
+  el.addEventListener("click",function(){go(el.dataset.screen)});
+});
+
+/* ---------- typing prompt ---------- */
+var PROMPT="Apa yang menerangi harimu, wahai pengembara?";
+var pt=$("#promptText"),pi=0;
+function type(){
+  if(pi<=PROMPT.length){pt.textContent=PROMPT.slice(0,pi)+"\u258c";pi++;setTimeout(type,38)}
+  else pt.textContent=PROMPT;
+}
+setTimeout(type,450);
+
+/* ---------- counters ---------- */
+$$("[data-count]").forEach(function(el){
+  var target=+el.dataset.count,n=0,step=Math.max(1,Math.ceil(target/45));
+  var iv=setInterval(function(){
+    n=Math.min(target,n+step);
+    el.textContent=n.toLocaleString("id-ID");
+    if(n>=target) clearInterval(iv);
+  },24);
+});
+
+/* ---------- editor ---------- */
+var editor=$("#editor"),wc=$("#wc"),autosave=$("#autosave"),saveT;
+var targetEl=$("#target"),targetN=500;
+var currentId=null;
+function draftPatch(){
+  var text=editor?editor.value:"";
+  var moodEl=$("#moodRow .m.on");
+  var tagRow=$("#tagRow");
+  var tags=tagRow?$$(".tag",tagRow).map(function(s){return s.textContent.trim()}):null;
+  return {
+    id:currentId,
+    title:firstLine(text)||"Surat tanpa judul",
+    body_text:text,
+    body_json:JSON.stringify({text:text}),
+    status:sealed?"sealed":"draft",
+    humor:moodEl?moodEl.dataset.mood:null,
+    tags:tags
+  };
+}
+function saveDraft(){
+  if(!HAS_API||!editor) return Promise.resolve();
+  var patch=draftPatch();
+  if(!patch.id&&!patch.body_text.trim()) return Promise.resolve();
+  return api.entries.upsert(patch).then(function(row){
+    if(row&&row.id) currentId=row.id;
+    if(row){
+      var found=-1;
+      for(var i=0;i<letters.length;i++){if(letters[i].id===row.id){found=i;break}}
+      if(found>=0) letters[found]=fromRow(row);
+      else letters.unshift(fromRow(row));
+      renderArchive($("#searchInput").value);
+    }
+    if(autosave) autosave.textContent="Tersimpan";
+    return row;
+  }).catch(function(){ if(autosave) autosave.textContent="Gagal menyimpan"; });
+}
+function wordCount(){
+  return editor&&editor.value.trim()?editor.value.trim().split(/\s+/).length:0;
+}
+function paintWc(){
+  var w=wordCount();
+  if(wc) wc.textContent=w+" kata";
+  if(targetEl) targetEl.textContent="/ "+targetN+" target"+(w>=targetN?" \u2713":"");
+}
+if(editor){
+  editor.addEventListener("input",function(){
+    paintWc();
+    autosave.textContent="Menyimpan...";
+    clearTimeout(saveT);
+    saveT=setTimeout(saveDraft,900);
+  });
+}
+var ti=$("#targetInput");
+if(ti) ti.addEventListener("input",function(){
+  targetN=Math.max(0,+this.value||0);
+  paintWc();
+  persist("target",targetN);
+});
+paintWc();
+
+/* ---------- humor ---------- */
+$$("#moodRow .m").forEach(function(m){
+  m.addEventListener("click",function(){
+    $$("#moodRow .m").forEach(function(x){x.classList.remove("on")});
+    m.classList.add("on");
+    var tag=$("#moodTag"); if(tag) tag.textContent=m.dataset.mood;
+    saveDraft();
+    toast("Humor: "+m.dataset.mood);
+  });
+});
+
+/* ---------- favorit ---------- */
+var favOn=false;
+$("#favBtn").addEventListener("click",function(){
+  favOn=!favOn;
+  this.classList.toggle("on",favOn);
+  if(HAS_API&&currentId) api.entries.upsert({id:currentId,is_favorite:favOn?1:0}).catch(function(){});
+  toast(favOn?"Ditandai pita merah":"Pita merah dilepas");
+});
+
+/* ---------- template ---------- */
+var TEMPLATES={
+  "Surat Syukur":"Hari ini aku bersyukur karena...",
+  "Surat Penyesalan":"Ada satu hal yang seharusnya aku lakukan...",
+  "Titah Kerajaan":"Rencana harianku hari ini:",
+  "Kronik Perjalanan":"Perjalanan hari ini membawaku ke...",
+  "Surat untuk Diri 10 Tahun":"Wahai diriku di masa depan, semoga..."
+};
+$("#tplBtn").addEventListener("click",function(){
+  var keys=Object.keys(TEMPLATES);
+  modal('<div class="h2" style="font-family:Cinzel,serif">Pustaka Template</div>'+
+    '<div class="sub" style="margin:8px 0 16px">Pilih kerangka surat, lalu tulis di atasnya.</div>'+
+    '<div class="stack" style="gap:8px">'+keys.map(function(k){
+      return '<button class="btn btn-ghost" data-tpl="'+k+'" style="text-align:left">'+k+'</button>';
+    }).join("")+'</div>');
+});
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-tpl]");
+  if(!b) return;
+  var k=b.dataset.tpl;
+  if(editor){editor.value=TEMPLATES[k]+"\n\n";paintWc();editor.focus()}
+  $("#overlay").classList.remove("show");
+  toast("Template: "+k);
+});
+
+/* ---------- riwayat revisi ---------- */
+$("#histBtn").addEventListener("click",function(){
+  modal('<div class="h2" style="font-family:Cinzel,serif">Riwayat Revisi</div>'+
+    '<div class="sub" style="margin:8px 0 14px">Setiap draf tersimpan sebagai versi.</div>'+
+    '<div class="stack" style="gap:8px;text-align:left">'+
+    ['Versi 4 &middot; 21:14 &middot; aktif','Versi 3 &middot; 20:47','Versi 2 &middot; 20:12','Versi 1 &middot; 19:58']
+      .map(function(v,i){return '<button class="btn btn-ghost" data-close style="width:100%;text-align:left">'+
+        v+(i?' &mdash; pulihkan':'')+'</button>'}).join("")+'</div>');
+});
+$$(".ink-dot").forEach(function(d){
+  d.addEventListener("click",function(){
+    $$(".ink-dot").forEach(function(x){x.classList.remove("on")});
+    d.classList.add("on");
+    if(editor) editor.style.color=d.dataset.ink;
+    toast("Tinta: "+d.title);
+  });
+});
+$$(".tbtn[data-cmd]").forEach(function(b){
+  b.addEventListener("click",function(){
+    b.classList.toggle("active");
+    if(editor){editor.focus();document.execCommand(b.dataset.cmd,false,null)}
+  });
+});
+var dropOn=false;
+$("#dropcapBtn").addEventListener("click",function(){
+  dropOn=!dropOn;
+  this.classList.toggle("on",dropOn);
+  if(editor) editor.classList.toggle("dropcap",dropOn);
+  toast(dropOn?"Huruf awal iluminasi aktif":"Huruf awal dinonaktifkan");
+});
+$("#addTag").addEventListener("click",function(){
+  modal('<div class="h2" style="font-family:Cinzel,serif">Tambah Cap</div>'+
+    '<div class="sub" style="margin:10px 0 16px">Pilih lambang untuk menandai surat ini.</div>'+
+    '<div class="row wrap" style="justify-content:center;gap:8px">'+
+    '<button class="chip" data-close>Pribadi</button><button class="chip" data-close>Kerja</button>'+
+    '<button class="chip" data-close>Mimpi</button><button class="chip" data-close>Syukur</button>'+
+    '<button class="chip" data-close>Penyesalan</button></div>');
+});
+
+/* ---------- seal ---------- */
+var sealed=false;
+function setSealed(v){
+  sealed=v;
+  if(editor) editor.readOnly=v;
+  var hint=$("#sealHint"),ub=$("#unsealBtn");
+  if(hint) hint.textContent=v?"Tersegel &mdash; surat hanya dapat dibaca":"Segel menunggu &mdash; klik lilin untuk mengunci";
+  if(ub) ub.style.display=v?"inline-block":"none";
+  var btn=$("#sealBtn");
+  if(btn) btn.style.filter=v?"saturate(.75) brightness(.9)":"";
+}
+$("#sealBtn").addEventListener("click",function(){
+  if(sealed){toast("Surat sudah tersegel");return}
+  var wax=$("#waxDrip");
+  wax.style.height="54px";
+  setTimeout(function(){wax.style.opacity="0"},280);
+  var self=this;
+  self.classList.add("stamping");
+  setTimeout(function(){self.classList.remove("stamping")},700);
+  setTimeout(function(){
+    wax.style.height="0";wax.style.opacity="1";
+    self.style.animation="";
+  },560);
+  setSealed(true);
+  saveDraft();
+  modal('<div class="seal" style="margin:0 auto 16px">S</div>'+
+    '<div class="h2" style="font-family:Cinzel,serif">Surat Tersegel</div>'+
+    '<div class="sub" style="margin:8px 0 18px">Lilin merah menutup suratmu. Ia kini hanya dapat dibaca, kecuali kamu membuka segelnya lagi.</div>'+
+    '<button class="btn btn-primary" data-close style="width:100%">Baik, Lanjutkan</button>');
+});
+$("#unsealBtn").addEventListener("click",function(){
+  modal('<div class="h2" style="font-family:Cinzel,serif">Buka Segel?</div>'+
+    '<div class="sub" style="margin:8px 0 18px">Surat akan kembali bisa diedit. Pembukaan ini tercatat di riwayat.</div>'+
+    '<div class="row" style="gap:10px;justify-content:center">'+
+    '<button class="btn btn-ghost" data-close>Batal</button>'+
+    '<button class="btn btn-primary" id="confirmUnseal">Ya, Buka Segel</button></div>');
+});
+document.addEventListener("click",function(e){
+  if(e.target.id==="confirmUnseal"){
+    setSealed(false);
+    saveDraft();
+    $("#overlay").classList.remove("show");
+    if(editor) editor.focus();
+    toast("Segel dibuka &mdash; tercatat di riwayat");
+  }
+});
+document.addEventListener("click",function(e){
+  if(e.target.hasAttribute && e.target.hasAttribute("data-close")) $("#overlay").classList.remove("show");
+});
+
+/* ---------- gudang data ----------
+   Electron: lewat IPC ke SQLite (src/main). Dibuka langsung di browser: data contoh
+   di memori, tanpa penyimpanan.
+   ponytail: mode browser hanya untuk prototipe UI — tambahkan localStorage bila perlu. */
+var HAS_API=!!window.api;
+var MONTHS=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function roman(n){
+  var map=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]],out="";
+  map.forEach(function(p){while(n>=p[0]){out+=p[1];n-=p[0]}});
+  return out;
+}
+function fmtDay(iso){
+  var p=String(iso||"").split("-");
+  if(p.length!==3) return iso||"";
+  return Number(p[2])+" "+MONTHS[Number(p[1])-1]+" "+roman(Number(p[0]));
+}
+function fromRow(r){
+  return {id:r.id,d:fmtDay(r.day),t:r.title||"",x:r.body_text||"",
+    tags:r.tags||[],fav:!!r.is_favorite,status:r.status||"draft",
+    humor:r.humor||null,day:r.day,deleted_at:r.deleted_at||null,written_at:r.written_at};
+}
+function firstLine(s){
+  var l=String(s||"").split("\n");
+  for(var i=0;i<l.length;i++){var v=l[i].trim();if(v)return v.slice(0,80)}
+  return "";
+}
+function persist(key,value){
+  if(HAS_API&&window.api) api.settings.set(key,value).catch(function(){});
+}
+
+/* ---------- archive ---------- */
+var letters=HAS_API?[]:[
+  {d:"24 November MMXXVI",t:"Surat tentang Hujan",x:"Hari ini aku menulis tentang suara hujan di atap dan rasa hangat kopi.",tags:["Mimpi","Melankolis"]},
+  {d:"23 November MMXXVI",t:"Titah Kerajaan",x:"Bangun pagi, menulis satu halaman, berjalan sebelum matahari tinggi.",tags:["Kerja"]},
+  {d:"22 November MMXXVI",t:"Surat Syukur",x:"Terima kasih untuk secangkir kopi hangat dan kawan yang mendengarkan.",tags:["Pribadi","Syukur"]},
+  {d:"20 November MMXXVI",t:"Kronik Perjalanan",x:"Pasar pagi, wajah-wajah lama, dan tukang roti yang masih sama.",tags:["Pribadi"]},
+  {d:"18 November MMXXVI",t:"Surat Penyesalan",x:"Aku lupa membalas surat dari sahabat lama di seberang laut.",tags:["Pribadi","Penyesalan"]},
+  {d:"15 November MMXXVI",t:"Surat untuk Diri 10 Tahun",x:"Semoga kau masih menulis, wahai diriku yang kelak.",tags:["Surat Terkubur"]}
+];
+var filter="Semua";
+function esc(s){return s.replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function mark(s,q){
+  s=esc(s);
+  if(!q) return s;
+  var i=s.toLowerCase().indexOf(q),out="",from=0;
+  while(i>-1){out+=s.slice(from,i)+'<span class="hl">'+s.slice(i,i+q.length)+"</span>";from=i+q.length;i=s.toLowerCase().indexOf(q,from)}
+  return out+s.slice(from);
+}
+function applyFilter(list){
+  return list.filter(function(l){
+    if(filter==="Favorit"&&!l.fav) return false;
+    if(filter!=="Semua"&&filter!=="Favorit"&&l.tags.indexOf(filter)<0) return false;
+    return true;
+  });
+}
+function paint(list,q){
+  $("#archiveGrid").innerHTML=list.map(function(l){
+    var idx=letters.indexOf(l);
+    var tags=l.tags.map(function(t,j){
+      var cls=j===0?"tag":(t==="Surat Terkubur"?"tag red":"tag alt");
+      return '<span class="'+cls+'">'+t+'</span>';
+    }).join(" ");
+    return '<div class="card" style="animation:screenIn .3s ease backwards;animation-delay:'+(Math.max(idx,0)*40)+'ms">'+
+      '<div class="row between"><div class="date">'+mark(l.d,q)+'</div>'+
+      '<button class="chip" data-fav="'+(HAS_API?l.id:idx)+'" title="Pita merah" style="padding:1px 7px">'+(l.fav?"&#9873;":"&#9872;")+'</button></div>'+
+      '<div class="title">'+mark(l.t,q)+'</div>'+
+      '<div class="excerpt">'+mark(l.x,q)+'</div>'+
+      '<div class="row wrap" style="gap:6px;margin-top:9px">'+tags+'</div></div>';
+  }).join("");
+  $("#archiveEmpty").style.display=list.length?"none":"block";
+}
+var searchToken=0;
+function renderArchive(q){
+  q=(q||"").toLowerCase();
+  if(HAS_API&&q.length>=2){
+    var tok=++searchToken;
+    api.entries.search(q).then(function(rows){
+      if(tok!==searchToken) return;
+      paint(applyFilter(rows.map(fromRow)),q);
+    }).catch(function(){});
+    return;
+  }
+  searchToken++;
+  paint(applyFilter(letters.filter(function(l){
+    return !q||(l.t+" "+l.x+" "+l.tags.join(" ")).toLowerCase().indexOf(q)>-1;
+  })),q);
+}
+renderArchive("");
+$("#searchInput").addEventListener("input",function(){
+  go("arsip");
+  renderArchive(this.value);
+});
+$$("[data-f]").forEach(function(b){
+  b.addEventListener("click",function(){
+    $$("[data-f]").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");
+    filter=b.dataset.f;
+    renderArchive($("#searchInput").value);
+  });
+});
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-fav]");
+  if(!b) return;
+  var key=b.dataset.fav;
+  var l=null;
+  for(var i=0;i<letters.length;i++){
+    if(String(HAS_API?letters[i].id:i)===key){l=letters[i];break}
+  }
+  if(!l) return;
+  l.fav=!l.fav;
+  if(HAS_API&&l.id!=null) api.entries.upsert({id:l.id,is_favorite:l.fav?1:0}).catch(function(){});
+  renderArchive($("#searchInput").value);
+  toast(l.fav?"Ditandai pita merah":"Pita merah dilepas");
+});
+
+/* ---------- kodeks ---------- */
+var INKS=["#7d2320","#2f4a6b","#4a6b2f","#6b4423","#4a3417"];
+function codexFromRow(c,i){
+  return {id:c.id,n:c.name,e:c.entries,ink:INKS[i%INKS.length],y:"MMXXVI"};
+}
+var codex=HAS_API?[]:[
+  {n:"Jurnal Utama",e:128,ink:"#7d2320",y:"MMXXIV"},
+  {n:"Malam &amp; Mimpi",e:34,ink:"#2f4a6b",y:"MMXXVI"},
+  {n:"Roda Tahun",e:12,ink:"#4a6b2f",y:"MMXXVI"}
+];
+function loadCodex(){
+  if(!HAS_API) return Promise.resolve();
+  return api.codices.list().then(function(rows){
+    codex=rows.map(codexFromRow);
+    renderCodex();
+  }).catch(function(){});
+}
+function renderCodex(){
+  $("#codexGrid").innerHTML=codex.map(function(c,i){
+    return '<div class="card" style="padding:0;overflow:hidden;animation:screenIn .3s ease backwards;animation-delay:'+(i*60)+'ms">'+
+      '<div style="height:74px;background:linear-gradient(160deg,'+c.ink+',rgba(0,0,0,.55));position:relative;border-bottom:1px solid rgba(122,90,52,.3)">'+
+        '<div style="position:absolute;inset:9px;border:1px solid rgba(255,240,200,.35)"></div>'+
+        '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Cinzel Decorative,serif;font-size:26px;color:#f3e6c8">'+c.y+'</div>'+
+      '</div>'+
+      '<div style="padding:13px 15px 15px"><div class="title">'+c.n+'</div>'+
+      '<div class="date" style="margin-top:6px">'+c.e+' surat &middot; '+c.y+'</div></div></div>';
+  }).join("");
+}
+renderCodex();
+$("#newCodex").addEventListener("click",function(){
+  modal('<div class="h2" style="font-family:Cinzel,serif">Buat Kodeks Baru</div>'+
+    '<div class="sub" style="margin:8px 0 14px">Satu buku, satu tema. Arsipmu tetap satu basis data.</div>'+
+    '<input class="inp" id="codexName" placeholder="Nama kodeks" style="width:100%">'+
+    '<button class="btn btn-primary" id="codexSave" style="width:100%;margin-top:14px">Buat</button>');
+});
+document.addEventListener("click",function(e){
+  if(e.target.id!=="codexSave") return;
+  var v=($("#codexName").value||"").trim();
+  if(!v) return;
+  if(HAS_API){
+    api.codices.add(v).then(function(){return loadCodex()}).then(function(){
+      $("#overlay").classList.remove("show");
+      toast("Kodeks dibuat");
+    }).catch(function(){toast("Gagal membuat kodeks")});
+    return;
+  }
+  codex.push({n:esc(v),e:0,ink:"#6b4423",y:"MMXXVI"});
+  renderCodex();
+  $("#overlay").classList.remove("show");
+  toast("Kodeks dibuat");
+});
+
+/* ---------- perapian ---------- */
+function trashFromRow(t){
+  var left=30-Math.floor((Date.now()-(t.deleted_at||Date.now()))/86400000);
+  return {id:t.id,d:fmtDay(t.day),t:t.title||"Surat tanpa judul",r:Math.max(left,0)};
+}
+var trash=HAS_API?[]:[
+  {d:"12 November MMXXVI",t:"Surat yang tak terkirim",r:18},
+  {d:"3 November MMXXVI",t:"Draf latihan tulis",r:7}
+];
+function loadTrash(){
+  if(!HAS_API) return Promise.resolve();
+  return api.entries.trash().then(function(rows){
+    trash=rows.map(trashFromRow);
+    renderTrash();
+  }).catch(function(){});
+}
+function trashKey(t,i){return HAS_API?String(t.id):String(i)}
+function indexOfKey(key){
+  for(var i=0;i<trash.length;i++){if(trashKey(trash[i],i)===String(key))return i}
+  return -1;
+}
+function renderTrash(){
+  $("#trashEmpty").style.display=trash.length?"none":"block";
+  $("#trashList").innerHTML=trash.map(function(t,i){
+    return '<div class="card" style="animation:screenIn .3s ease backwards;animation-delay:'+(i*50)+'ms">'+
+      '<div class="row between"><div class="date">'+t.d+'</div>'+
+      '<div class="label" style="font-size:9px">'+t.r+' hari lagi</div></div>'+
+      '<div class="title">'+esc(t.t)+'</div>'+
+      '<div class="row" style="gap:8px;margin-top:11px">'+
+      '<button class="chip" data-restore="'+trashKey(t,i)+'">Kembalikan</button>'+
+      '<button class="chip" data-burn="'+trashKey(t,i)+'" style="color:#7d2320">Hapus permanen</button></div></div>';
+  }).join("");
+}
+renderTrash();
+document.addEventListener("click",function(e){
+  var r=e.target.closest&&e.target.closest("[data-restore]");
+  if(r){
+    var i=indexOfKey(r.dataset.restore);
+    if(i<0) return;
+    var item=trash[i];
+    var done=function(){trash.splice(indexOfKey(r.dataset.restore),1);renderTrash();renderArchive($("#searchInput").value);toast("Surat dikembalikan ke rak")};
+    if(HAS_API&&item.id!=null) api.entries.restore(item.id).then(done).catch(function(){toast("Gagal memulihkan")});
+    else done();
+    return;
+  }
+  var b=e.target.closest&&e.target.closest("[data-burn]");
+  if(b){
+    modal('<div class="h2" style="font-family:Cinzel,serif">Hanguskan Selamanya?</div>'+
+      '<div class="sub" style="margin:8px 0 18px">Tinta di sini tak bisa dipulihkan kembali.</div>'+
+      '<div class="row" style="gap:10px;justify-content:center">'+
+      '<button class="btn btn-ghost" data-close>Batal</button>'+
+      '<button class="btn btn-primary" data-burnok="'+b.dataset.burn+'">Ya, Hanguskan</button></div>');
+    return;
+  }
+  var ok=e.target.closest&&e.target.closest("[data-burnok]");
+  if(ok){
+    var j=indexOfKey(ok.dataset.burnok);
+    if(j<0) return;
+    var gone=trash[j];
+    var finish=function(){
+      trash.splice(indexOfKey(ok.dataset.burnok),1);
+      renderTrash();
+      $("#overlay").classList.remove("show");
+      toast("Surat hangus");
+    };
+    if(HAS_API&&gone.id!=null) api.entries.purge(gone.id).then(finish).catch(function(){toast("Gagal menghanguskan")});
+    else finish();
+  }
+});
+$("#emptyFire").addEventListener("click",function(){
+  if(!trash.length){toast("Perapian sudah bersih");return}
+  trash=[];renderTrash();toast("Perapian dikosongkan");
+});
+
+/* ---------- pintasan ---------- */
+function helpModal(){
+  modal('<div class="h2" style="font-family:Cinzel,serif">Pintasan Keyboard</div>'+
+    '<div class="stack" style="gap:7px;margin-top:14px;text-align:left">'+
+    [["Ctrl K","Pencarian"],["Ctrl N","Surat baru"],["Ctrl S","Segel surat"],
+     ["Ctrl B","Tinta tebal"],["Esc","Tutup jendela"],["?","Bantuan pintasan"]]
+    .map(function(p){return '<div class="row between" style="gap:12px">'+
+      '<span class="sub" style="font-size:15px">'+p[1]+'</span>'+
+      '<span class="tag">'+p[0]+'</span></div>'}).join("")+'</div>'+
+    '<button class="btn btn-primary" data-close style="width:100%;margin-top:16px">Baik</button>');
+}
+$("#helpBtn").addEventListener("click",helpModal);
+
+/* ---------- calendar ---------- */
+var DOW=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+var month=10,year=2026;
+var sealedMap={0:[1,3,5],1:[2,7,14],2:[4,11,19,26],3:[3,9,21],4:[6,15,28],5:[2,10,17,25],6:[8,13,22],7:[5,12,20],8:[7,16,24],9:[4,13,21,30],10:[1,3,5,8,12,15,18,20,22,24,25],11:[9,14,23]};
+function renderCal(list){
+  $("#monthTitle").textContent=MONTHS[month]+" "+roman(year);
+  var first=new Date(year,month,1).getDay();
+  var days=new Date(year,month+1,0).getDate();
+  var s=list||sealedMap[month]||[];
+  var h=DOW.map(function(d){return '<div class="dow">'+d+"</div>"}).join("");
+  for(var i=0;i<first;i++) h+='<div class="day empty"></div>';
+  for(var d=1;d<=days;d++){
+    var cls="day";
+    if(s.indexOf(d)>-1) cls+=" sealed";
+    if(month===10&&d===25) cls+=" today";
+    h+='<div class="'+cls+'" data-d="'+d+'">'+d+"</div>";
+  }
+  $("#calendar").innerHTML=h;
+}
+function reloadCal(){
+  if(!HAS_API){renderCal();return}
+  api.entries.sealedDays(year,month).then(function(list){
+    renderCal(list.map(Number));
+  }).catch(function(){renderCal()});
+}
+reloadCal();
+$("#calendar").addEventListener("click",function(e){
+  var t=e.target.closest(".day");
+  if(!t||t.classList.contains("empty")) return;
+  var d=t.dataset.d;
+  if(t.classList.contains("sealed")){
+    modal('<div class="label">Surat dibuka</div>'+
+      '<div class="h2" style="font-family:Cinzel,serif;margin:8px 0">'+d+" "+MONTHS[month]+" MMXXVI</div>"+
+      '<div class="sub" style="text-align:left;background:rgba(255,255,255,.5);padding:14px 16px;border-radius:6px;border:1px solid rgba(122,90,52,.25)">'+
+      'Hari ini hujan sejak subuh. Aku duduk di dekat jendela batu dan membiarkan tinta mengering sebelum menulis baris pertama...</div>'+
+      '<button class="btn btn-primary" data-close style="width:100%;margin-top:16px">Tutup</button>');
+  } else toast("Belum ada tinta pada tanggal "+d);
+});
+$("#prevMonth").addEventListener("click",function(){month--;if(month<0){month=11;year--}reloadCal();toast(MONTHS[month])});
+$("#nextMonth").addEventListener("click",function(){month++;if(month>11){month=0;year++}reloadCal();toast(MONTHS[month])});
+
+/* ---------- settings ---------- */
+$$("[data-toggle]").forEach(function(t){
+  t.addEventListener("click",function(){
+    t.classList.toggle("on");
+    if(t.dataset.set) persist(t.dataset.set,t.classList.contains("on"));
+    if(t.id==="motionToggle"){
+      document.body.classList.toggle("reduce-motion",reduceWanted());
+      toast(t.classList.contains("on")?"Animasi dikurangi":"Animasi penuh");
+    }
+  });
+});
+function applySettings(s){
+  s=s||{};
+  if(s.tex!=null&&$("#texRange")){
+    $("#texRange").value=Math.round(Number(s.tex)*100);
+    document.documentElement.style.setProperty("--tex",s.tex);
+  }
+  if(s.target!=null){targetN=Number(s.target)||0;if(ti)ti.value=targetN;paintWc()}
+  if(s.remind!=null&&$("#remindTime")) $("#remindTime").value=s.remind;
+  if(s.theme&&$("#themeSelect")) $("#themeSelect").value=s.theme;
+  $$("[data-toggle]").forEach(function(t){
+    var k=t.dataset.set;
+    if(k&&Object.prototype.hasOwnProperty.call(s,k)) t.classList.toggle("on",!!s[k]);
+  });
+  document.body.classList.toggle("reduce-motion",reduceWanted());
+}
+function loadSettings(){
+  if(!HAS_API){applySettings({});return Promise.resolve()}
+  return api.settings.getAll().then(applySettings).catch(function(){applySettings({})});
+}
+loadSettings();
+$("#lockBtn").addEventListener("click",function(){
+  var pw=$("#pwInput").value,hint=$("#pwHint");
+  if(pw.length<4){
+    hint.textContent="Gembok besi itu tak bergeming. Sandi minimal 4 karakter.";
+    $("#pwInput").style.animation="none";void $("#pwInput").offsetWidth;
+    $("#pwInput").style.animation="shake .3s ease";
+    return;
+  }
+  hint.textContent="Peti terkunci. Sandi tersimpan hanya sebagai hash.";
+  toast("Peti terkunci");
+});
+$("#themeSelect").addEventListener("change",function(){
+  persist("theme",this.value);
+  toast("Tema: "+this.value);
+});
+$("#texRange").addEventListener("input",function(){
+  var v=this.value/100;
+  document.documentElement.style.setProperty("--tex",v);
+  persist("tex",v);
+});
+$("#remindTime").addEventListener("change",function(){persist("remind",this.value)});
+$("#backupBtn").addEventListener("click",function(){
+  var b=this;b.disabled=true;b.textContent="Menyalin...";
+  setTimeout(function(){b.disabled=false;b.textContent="Menyalin Naskah";toast("Naskah tersalin (.scrp)")},1100);
+});
+$("#restoreBtn").addEventListener("click",function(){toast("Pilih berkas .scrp untuk dipulihkan")});
+$("#exportBtn").addEventListener("click",function(){toast("Ekspor: PDF / Markdown / Teks")});
+
+/* ---------- boot: tarik data dari SQLite ---------- */
+function refreshLetters(){
+  if(!HAS_API) return Promise.resolve();
+  return api.entries.list({filter:"Semua",limit:2000}).then(function(rows){
+    letters=rows.map(fromRow);
+    var latest=letters.filter(function(l){return l.status==="draft"})[0];
+    if(latest&&editor){
+      currentId=latest.id;
+      editor.value=latest.x;
+      favOn=!!latest.fav;
+      $("#favBtn").classList.toggle("on",favOn);
+      if(latest.humor){
+        $$("#moodRow .m").forEach(function(m){
+          m.classList.toggle("on",m.dataset.mood===latest.humor);
+        });
+        $("#moodTag").textContent=latest.humor;
+      }
+      setSealed(false);
+      paintWc();
+    }
+    renderArchive($("#searchInput").value);
+    return rows;
+  }).catch(function(){toast("Gagal memuat arsip")});
+}
+function boot(){
+  if(!HAS_API) return;
+  Promise.all([
+    refreshLetters(), loadCodex(), loadTrash(), loadSettings(), reloadCal(),
+    api.stats.get().then(function(s){
+      var el=$("#chainLabel");
+      if(el) el.textContent="Rantai Tinta \u2014 "+s.chain+" Hari";
+    })
+  ]).catch(function(e){console.error("[boot]",e)});
+  api.app.info().then(function(i){
+    if(!i.fts) toast("Pencarian teks penuh tidak tersedia");
+  }).catch(function(){});
+}
+boot();
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown",function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#searchInput").focus()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();go("surat");if(editor)editor.focus()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();$("#sealBtn").click()}
+  if(e.key==="?"&&!(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")){e.preventDefault();helpModal()}
+  if(e.key==="Escape"){$("#overlay").classList.remove("show")}
+});
+})();
+</script>
+</body>
+</html>

@@ -334,6 +334,34 @@ html,body{height:100%;overflow:hidden;background:var(--wood-dk);font-family:"EB 
 [data-perf="mid"] .brand .name,[data-perf="mid"] .crest{animation-duration:9s}
 .app.hidden *, .app.hidden *::before, .app.hidden *::after{animation-play-state:paused!important}
 </style>
+<script>
+/* Jembatan Tauri: window.api dibangun dari __TAURI__.core.invoke. Di peramban biasa blok ini tidak berjalan. */
+(function(){
+  if(!window.__TAURI__||!window.__TAURI__.core) return;
+  function inv(ch){var a=[].slice.call(arguments,1);return window.__TAURI__.core.invoke("api",{channel:ch,args:a});}
+  window.api={
+    app:{info:function(){return inv("app:info")}},
+    entries:{
+      list:function(o){return inv("entries:list",o||{})},
+      search:function(q){return inv("entries:search",q)},
+      upsert:function(d){return inv("entries:upsert",d)},
+      restore:function(id){return inv("entries:restore",id)},
+      purge:function(id){return inv("entries:purge",id)},
+      trash:function(){return inv("entries:trash")},
+      sealedDays:function(y,m){return inv("entries:sealedDays",y,m)}
+    },
+    codices:{
+      list:function(){return inv("codices:list")},
+      add:function(n){return inv("codices:add",n)}
+    },
+    settings:{
+      getAll:function(){return inv("settings:getAll")},
+      set:function(k,v){return inv("settings:set",k,v)}
+    },
+    stats:{get:function(){return inv("stats:get")}}
+  };
+})();
+</script>
 </head>
 <body>
 <div class="app">

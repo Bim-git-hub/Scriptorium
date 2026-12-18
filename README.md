@@ -1,52 +1,60 @@
 # Scriptorium
 
 Jurnal harian surat medieval. Offline, lokal, tanpa akun, tanpa telemetri.
+Ditulis ulang ke **Rust (Tauri 2)** — back end Rust + SQLite, antarmuka tetap
+HTML/CSS yang sama.
 
 ## Jalankan
 
 ```powershell
 npm install
-npm start
+npm run dev
 ```
 
 Build installer/portable Windows:
 
 ```powershell
-npm run dist
+npm run build
 ```
 
-Hasil ada di `release/`. Tanpa code signing — Windows SmartScreen akan memperingatkan
-"publisher tidak dikenal" (wajar untuk MVP).
+Hasil ada di `src-tauri/target/release/bundle/`. Tanpa code signing — Windows
+SmartScreen akan memperingatkan "publisher tidak dikenal" (wajar untuk MVP).
 
-## Arsitektur (M0)
+Uji:
 
-```
-index.html              UI + lapisan store (browser / IPC)
-src/main/index.js       jendela, keamanan, IPC
-src/main/db.js          SQLite, skema, query
-src/preload/index.js    contextBridge → window.api
-assets/fonts/           font OFL lokal (Cinzel, Cinzel Decorative, EB Garamond)
+```powershell
+npm test
 ```
 
-Renderer tidak pernah menyentuh file system. Semua lewat `window.api` yang diekspos
-preload. `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, CSP ketat,
-semua permintaan jaringan diblokir di `session.webRequest`.
+## Arsitektur
 
-Database: **`node:sqlite`** bawaan Electron 45 (SQLite 3.54 + FTS5). Tidak ada
-`better-sqlite3`, tidak ada `electron-rebuild`, tidak ada modul native. Ini mengikuti
-mitigasi risiko #1 di PRD §14.
+```
+ui/index.html             UI + lapisan store (browser / IPC)
+ui/assets/fonts/          font OFL lokal (Cinzel, Cinzel Decorative, EB Garamond)
+src-tauri/src/main.rs     jendela, resolusi folder data, pasang DB
+src-tauri/src/api.rs      satu command IPC `api(channel, args)` → dispatch
+src-tauri/src/db.rs       SQLite via rusqlite (bundled), skema, query, unit test
+src-tauri/tauri.conf.json jendela, CSP, ikon, bundel NSIS
+```
+
+Renderer tidak pernah menyentuh file system. Semua lewat `window.api` yang
+dibangun kecil di `<head>` `ui/index.html` dari `__TAURI__.core.invoke`
+(`withGlobalTauri: true`). CSP ketat, `connect-src 'none'`.
+
+Database: **`rusqlite` dengan fitur `bundled`** (SQLite 3 dirakit dari sumber,
+termasuk FTS5). Tidak perlu modul native terpisah.
 
 Lokasi data:
-- Normal: `%APPDATA%\Scriptorium\scriptorium.db`
-- Portable: `PORTABLE_EXECUTABLE_DIR` (di-set electron-builder) atau file
-  `portable.flag` di samping `.exe` → folder `data\` di sebelahnya
+- Normal: `%APPDATA%\com.scriptorium.app\scriptorium.db`
+- Portable: env `PORTABLE_EXECUTABLE_DIR` atau file `portable.flag` di samping
+  `.exe` → folder `data\` di sebelahnya
 
 Mode WAL + `synchronous = NORMAL`. Skema: PRD §8.5 (`codices`, `entries`,
-`entry_revisions`, `tags`, `entry_tags`, `attachments`, `settings`, `achievements`,
-`entries_fts`).
+`entry_revisions`, `tags`, `entry_tags`, `attachments`, `settings`,
+`achievements`, `entries_fts`).
 
-`index.html` juga bisa dibuka langsung di browser. Mode itu memakai data contoh di
-memori (tidak disimpan) — berguna untuk prototipe UI.
+`ui/index.html` juga bisa dibuka langsung di browser. Mode itu memakai data
+contoh di memori (tidak disimpan) — berguna untuk prototipe UI.
 
 ## Animasi di PC lemah
 
